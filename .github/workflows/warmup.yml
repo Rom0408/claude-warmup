@@ -1,0 +1,26 @@
+name: Claude warmup
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  warmup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fire minimal warmup
+        run: |
+          set +e
+          OUTPUT=$(npx --yes @anthropic-ai/claude-code@2.1.332 -p "warmup" 2>&1)
+          CODE=$?
+          # Never echo $OUTPUT: run logs are public.
+          if [ $CODE -eq 0 ]; then
+            echo "Warmup sent — window opened."
+            exit 0
+          fi
+          if echo "$OUTPUT" | grep -qiE "limit|quota"; then
+            echo "Already capped when fired — legit no-op. Treating as success."
+            exit 0
+          fi
+          echo "Real failure (not a usage limit) — surfacing it."
+          exit $CODE
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

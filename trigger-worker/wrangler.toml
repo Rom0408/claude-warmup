@@ -1,0 +1,10 @@
+# Pulled from the live Cloudflare worker on 2026-11-19.
+# GH_PAT is set in Cloudflare — never put its value here.
+name = "claude-warmup-trigger"
+main = "worker.js"
+compatibility_date = "2026-07-14"
+workers_dev = false  # cron only, no public URL
+preview_urls = false
+
+[triggers]
+crons = ["0,5,10 4,5,9,10,14,15 * * *"]
